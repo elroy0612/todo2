@@ -1,4 +1,5 @@
 import { useState } from "react"
+import axios from "axios"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog"
@@ -9,7 +10,8 @@ export default function NewTaskDialog({ onAdd }) {
   const [task, setTask] = useState("")
 
   return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(o) => {setOpen(o) 
+        if (o) setTask("")}}>
             <DialogTrigger asChild>
               <Button 
                 className="rounded-full bg-[#9F4FEA] hover:bg-[#8741C7] text-white font-semibold px-6 py-3 focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -26,13 +28,19 @@ export default function NewTaskDialog({ onAdd }) {
               </DialogHeader>
               
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  const t = onAdd?.(task);
-                  if (!t) { // 공백만 입력 시 닫음
+                  const text = task.trim()
+                  if (!text) { // 공백만 입력 시 닫음
                     setOpen(false);
                     return;
                   }
+
+                  const res = await axios.post("/api/todo", {text}, {
+                    headers: {"Content-Type": "application/json"}
+                  }) 
+                  onAdd?.(res.data ?? {text});
+
                   setTask("");
                   setOpen(false);  // 성공시에만 닫기
                 }}
